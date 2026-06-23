@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  html,body{margin:0;background:#0a0e1a;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
+  .box{width:1200px;padding:30px 34px 22px;}
+  h1{color:#e8eefc;font-size:26px;font-weight:850;margin:0 0 2px;}
+  .sub{color:#8a98b8;font-size:14px;margin-bottom:6px;}
+  .leg{color:#8a98b8;font-size:13px;line-height:2;margin-top:10px;}
+  #c{width:1132px;height:560px;}
+  .foot{color:#5e6b8a;font-size:12px;margin-top:12px;}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>中证半导体指数（H30184/ 512480）· 十年走势与关键产业事件</h1>
+  <div class="sub">周频收盘 · 数据来源 akshare 中证指数官方 · 截至 2026-06-23</div>
+  <div id="c"></div>
+  <div class="leg" id="leg"></div>
+  <div class="foot">▲红=大级别顶　▼绿=大级别底　●蓝=产业/政策/技术事件　｜　仅供研究参考，不构成投资建议</div>
+</div>
+<script>
+const C={semi:'#ff5a6e',green:'#33d69f',blue:'#3a8bff'};
+fetch('data.json').then(r=>r.json()).then(D=>{
+  const S=D.series,A=D.annotations,dates=S.map(r=>r.d);
+  function nearestIdx(arr,d){let b=0,bd=1e18,t=+new Date(d);arr.forEach((x,i)=>{let dd=Math.abs(+new Date(x)-t);if(dd<bd){bd=dd;b=i;}});return b;}
+  const marks=A.map((a,n)=>{const i=nearestIdx(dates,a.d);
+    const col=a.type==='top'?C.semi:(a.type==='bottom'?C.green:C.blue);
+    return {value:n+1,xAxis:dates[i],yAxis:S[i].semi,symbol:'circle',
+      symbolSize:a.type==='event'?22:26,itemStyle:{color:col,borderColor:'#0a0e1a',borderWidth:2},
+      label:{show:true,formatter:'{c}',color:'#fff',fontWeight:700,fontSize:12}};});
+  const c=echarts.init(document.getElementById('c'),'dark');
+  c.setOption({backgroundColor:'transparent',animation:false,
+    grid:{left:60,right:24,top:20,bottom:40},
+    tooltip:{show:false},
+    xAxis:{type:'category',data:dates,boundaryGap:false,axisLine:{lineStyle:{color:'#1e2942'}},
+      axisLabel:{color:'#5e6b8a',formatter:v=>v.slice(0,7),interval:51},splitLine:{show:false}},
+    yAxis:{type:'value',name:'指数点位',nameTextStyle:{color:'#5e6b8a'},scale:true,
+      axisLine:{show:false},axisLabel:{color:'#5e6b8a'},splitLine:{lineStyle:{color:'#141b2e'}}},
+    series:[{type:'line',smooth:true,showSymbol:false,lineStyle:{color:C.semi,width:2.8},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(255,90,110,.24)'},{offset:1,color:'rgba(255,90,110,0)'}])},
+      data:S.map(r=>r.semi),markPoint:{data:marks}}]});
+  document.getElementById('leg').innerHTML=A.map((a,n)=>{
+    const col=a.type==='top'?C.semi:(a.type==='bottom'?C.green:C.blue);
+    return `<span style="display:inline-block;margin:0 18px 0 0"><b style="color:${col}">${n+1}.</b> ${a.d.slice(0,7)} ${a.title}</span>`;}).join('');
+  window.__ready=true;
+});
+</script>
+</body>
+</html>

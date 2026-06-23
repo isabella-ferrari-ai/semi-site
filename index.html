@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中证半导体指数 · 十年复盘与当下定位</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0e1a; --panel:#111728; --panel2:#0d1322; --line:#1e2942;
+    --ink:#e8eefc; --muted:#8a98b8; --muted2:#5e6b8a;
+    --semi:#ff5a6e; --hs300:#3a8bff; --sox:#39d6c0; --spx:#ffab3c;
+    --rs:#c77dff; --pe:#ffd24d;
+    --green:#33d69f; --red:#ff5a6e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 80px;}
+  /* hero */
+  .hero{padding:54px 0 30px;border-bottom:1px solid var(--line);position:relative;overflow:hidden;}
+  .hero:before{content:"";position:absolute;top:-160px;right:-120px;width:480px;height:480px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,90,110,.18),transparent 70%);pointer-events:none;}
+  .eyebrow{color:var(--semi);font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;}
+  h1{font-size:38px;font-weight:850;margin:10px 0 8px;letter-spacing:.5px;}
+  .sub{color:var(--muted);font-size:16px;max-width:760px;}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px;}
+  .kpi{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:16px;padding:18px 18px;}
+  .kpi .v{font-size:27px;font-weight:850;}
+  .kpi .l{font-size:13px;color:var(--muted);margin-top:2px;}
+  .kpi .t{font-size:12px;margin-top:6px;font-weight:600;}
+  .warn{color:var(--semi);} .cool{color:var(--sox);} .neu{color:var(--spx);}
+  /* sections */
+  section{margin-top:46px;}
+  .sec-eyebrow{color:var(--muted2);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;}
+  h2{font-size:25px;font-weight:800;margin:4px 0 6px;}
+  .lead{color:var(--muted);font-size:15px;max-width:840px;margin-bottom:18px;}
+  .card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:18px;padding:20px 20px 14px;}
+  .chart{width:100%;}
+  #c_main{height:520px;} #c_solo{height:480px;} #c_rs{height:380px;} #c_pe{height:320px;} #c_dd{height:360px;}
+  .legend-note{color:var(--muted2);font-size:12.5px;margin-top:8px;}
+  .toggle{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .toggle button{background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    padding:7px 14px;border-radius:999px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s;}
+  .toggle button.on{color:var(--ink);border-color:#33507e;background:#13203a;}
+  /* timeline */
+  .tl{display:flex;flex-direction:column;gap:14px;margin-top:6px;}
+  .ev{display:grid;grid-template-columns:120px 1fr;gap:16px;background:linear-gradient(160deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:16px;padding:16px 18px;}
+  .ev .date{font-weight:800;font-size:15px;}
+  .ev .dtag{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;}
+  .dt-top{background:rgba(255,90,110,.15);color:var(--semi);border:1px solid rgba(255,90,110,.35);}
+  .dt-bottom{background:rgba(51,214,159,.15);color:var(--green);border:1px solid rgba(51,214,159,.35);}
+  .dt-event{background:rgba(58,139,255,.13);color:var(--hs300);border:1px solid rgba(58,139,255,.32);}
+  .ev h3{font-size:16.5px;font-weight:800;margin-bottom:3px;}
+  .ev p{color:var(--muted);font-size:14px;}
+  /* compare */
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .cmp .col{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:18px;padding:20px;}
+  .cmp .col.same{border-top:3px solid var(--sox);}
+  .cmp .col.diff{border-top:3px solid var(--semi);}
+  .cmp h3{font-size:18px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .cmp ul{list-style:none;}
+  .cmp li{font-size:14px;color:var(--muted);padding-left:20px;position:relative;margin-bottom:10px;}
+  .cmp li:before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;}
+  .cmp .same li:before{background:var(--sox);} .cmp .diff li:before{background:var(--semi);}
+  .cmp li b{color:var(--ink);}
+  /* dimensions grid */
+  .dim{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  .dim .d{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:16px;padding:16px 18px;}
+  .dim .d h4{font-size:15px;font-weight:800;margin-bottom:6px;}
+  .dim .d p{font-size:13.5px;color:var(--muted);}
+  .verdict{background:linear-gradient(160deg,#1a1020,#140d1a);border:1px solid #3a2440;border-radius:18px;
+    padding:22px 24px;margin-top:18px;}
+  .verdict h3{color:var(--rs);font-size:18px;margin-bottom:8px;}
+  .verdict p{font-size:15px;color:#d8c8e8;}
+  .disc{margin-top:40px;padding:16px 18px;border:1px dashed var(--line);border-radius:14px;
+    color:var(--muted2);font-size:12.5px;}
+  footer{margin-top:30px;color:var(--muted2);font-size:12.5px;text-align:center;}
+  @media(max-width:780px){
+    .kpis{grid-template-columns:repeat(2,1fr);} .cmp{grid-template-columns:1fr;}
+    .dim{grid-template-columns:1fr;} .ev{grid-template-columns:1fr;}
+    h1{font-size:30px;} #c_main{height:420px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">中证全指半导体 · H30184 / 512480</div>
+    <h1>半导体指数 · 十年复盘与当下定位</h1>
+    <p class="sub">以 2018 年美国对华科技封锁为锚点，对齐沪深300、费城半导体(SOX)、标普500，
+      逐个还原每一次大级别顶/底的技术信号、标志性事件、市场环境、监管态度、技术突破、产业利润与国家政策。
+      目标：以史为鉴，建立一个宏观、客观、可服务投资决策的全面认知。</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+
+  <!-- 主图 -->
+  <section>
+    <div class="sec-eyebrow">FOUR-INDEX OVERLAY</div>
+    <h2>十年走势 · 四指数同台（锚点=100）</h2>
+    <p class="lead">全部归一化到 2018-03-23（贸易战起点）=100，消除价格量纲，直接比较累计涨幅。
+      红点=大级别顶，绿点=大级别底，蓝点=标志性事件。点击图例可单独显隐每条线。</p>
+    <div class="card">
+      <div class="toggle" id="tg_main"></div>
+      <div id="c_main" class="chart"></div>
+      <div class="legend-note">数据：akshare（中证指数官方 + 新浪美股指数），周频(W-FRI)收盘。PE 为滚动市盈率 TTM（中证官方口径）。</div>
+    </div>
+  </section>
+
+  <!-- 半导体单图 + 产业事件 -->
+  <section>
+    <div class="sec-eyebrow">SEMICONDUCTOR · STANDALONE</div>
+    <h2>中证半导体指数 · 独立走势与关键产业事件</h2>
+    <p class="lead">只看半导体指数本身的真实点位（H30184 收盘），在图上逐一标注十年来推动行情的关键产业/政策/技术事件。
+      <span style="color:var(--semi)">▲红=大级别顶</span> ·
+      <span style="color:var(--green)">▼绿=大级别底</span> ·
+      <span style="color:var(--hs300)">●蓝=产业/政策事件</span>。</p>
+    <div class="card">
+      <div id="c_solo" class="chart"></div>
+      <div class="legend-note">纵轴=指数点位（H30184，周频收盘）；事件标注鼠标悬停看详情。数据：akshare 中证指数官方。</div>
+    </div>
+  </section>
+
+  <!-- RS -->
+  <section>
+    <div class="sec-eyebrow">RELATIVE STRENGTH</div>
+    <h2>剔除大盘 β · 半导体/沪深300 相对强弱线</h2>
+    <p class="lead">RS = 半导体归一化 ÷ 沪深300归一化（起点=100）。这条线剔除了 A 股整体涨跌，
+      只看半导体相对大盘的超额。关键发现：<b style="color:var(--ink)">2021 年绝对价创新高时，RS 已提前半年钝化见顶</b>——相对强弱是比绝对价格更早的领先信号。</p>
+    <div class="card">
+      <div id="c_rs" class="chart"></div>
+      <div class="legend-note">RS 越高=半导体越跑赢沪深300。当前 RS≈383，相对历史新高。</div>
+    </div>
+  </section>
+
+  <!-- PE -->
+  <section>
+    <div class="sec-eyebrow">VALUATION</div>
+    <h2>估值温度计 · 滚动市盈率(TTM)</h2>
+    <p class="lead">PE 打到历史极值区（分位~100%）往往对应大顶（2020/2021/当前）；PE 砸到历史低位（分位&lt;10%）往往是黄金买点（2018/2022/2024）。估值本身就是一种顶底信号。</p>
+    <div class="card">
+      <div id="c_pe" class="chart"></div>
+      <div class="legend-note">口径：中证指数官方滚动市盈率 TTM。当前≈108，处历史 100% 分位（贵）。</div>
+    </div>
+  </section>
+
+  <!-- 顶底时间线 -->
+  <section>
+    <div class="sec-eyebrow">CYCLE MILESTONES</div>
+    <h2>每一次大级别顶 / 底 · 信号与背景</h2>
+    <p class="lead">逐个还原：技术信号 + 标志性事件 + 市场情况 + 产业逻辑。</p>
+    <div class="tl" id="timeline"></div>
+  </section>
+
+  <!-- 多维度 -->
+  <section>
+    <div class="sec-eyebrow">SEVEN DIMENSIONS</div>
+    <h2>顶底的共性 · 七维信号清单</h2>
+    <div class="dim">
+      <div class="d"><h4>① 技术面</h4><p>顶部反复出现：MA60 正乖离 +29~36%、放量滞涨/量价背离、MACD 周线顶背离、RSI 高位钝化、跌破生命线。底部：超跌+缩量+周线底背离。</p></div>
+      <div class="d"><h4>② 相对强弱(领先)</h4><p>RS 顶背离常领先绝对价见顶半年（2021 最典型）。底部 RS 地板逐轮抬高（2022 底＞2018 底），说明产业地位长期提升。</p></div>
+      <div class="d"><h4>③ 估值分位</h4><p>PE 打满 100% 分位=危险顶（2020/2021/当前）；PE&lt;10% 分位=安全买点（2018/2022/2024）。</p></div>
+      <div class="d"><h4>④ 标志性事件</h4><p>顶：科创狂热、中芯回A、缺芯涨价见顶。底：中兴/华为制裁恐慌、芯片法案、加息去库存。</p></div>
+      <div class="d"><h4>⑤ 产业利润</h4><p>底部多在行业净利增速触底（去库存）；顶部多在景气高位、利润已充分兑现或被透支。设备/材料/存储/封装与设计/制造分化显著。</p></div>
+      <div class="d"><h4>⑥ 技术突破/政策</h4><p>大基金一/二/三期、国产替代、华为麒麟9000S(2023/8)、科创板(2019/7)反复成为底部催化与中期主线。</p></div>
+    </div>
+  </section>
+
+  <!-- 以史为鉴：这轮异同 -->
+  <section>
+    <div class="sec-eyebrow">THIS TIME vs HISTORY</div>
+    <h2>以史为鉴 · 这一轮（2024→今）的异与同</h2>
+    <p class="lead">把当前这轮（AI算力 + 国产替代 + 华为链）与历史几轮大行情对照。</p>
+    <div class="cmp">
+      <div class="col same">
+        <h3>🔁 相同点</h3>
+        <ul>
+          <li><b>催化同源</b>：国产替代 / 华为催化 / 大基金政策，每轮都在反复出现。</li>
+          <li><b>顶部画像一致</b>：高估值 + 高拥挤 + 高 beta（当前 beta1.57）+ 公募抱团结构。</li>
+          <li><b>技术信号同型</b>：高乖离、PE 满分位、RS 新高——与历次见顶前同构。</li>
+          <li><b>估值是先行约束</b>：PE 打满 100% 分位，容错空间被极度压缩。</li>
+        </ul>
+      </div>
+      <div class="col diff">
+        <h3>⚡ 不同点</h3>
+        <ul>
+          <li><b>多了全球 AI 真需求 β</b>：SOX 两年大涨，这轮有海外算力产业趋势加持，非纯主题。</li>
+          <li><b>从估值驱动 → 业绩兑现</b>：设备(北方华创/长川)、材料、AI存储、先进封装真有利润兑现。</li>
+          <li><b>管制升级</b>：从点状制裁变为先进制程/EUV/HBM 全产业链系统封锁。</li>
+          <li><b>与美股联动空前紧密</b>：beta1.57、corr0.73，A 股半导体越来越是全球周期一环。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="verdict">
+      <h3>当下定位（截至 2026-06-23）</h3>
+      <p>已具 2 个静态危险信号（MA60 乖离 +35%、PE 满分位 100%），但缺 2 个动态确认（MACD 红柱仍在扩张、RS355 仍创新高）→
+      画像是「<b style="color:#fff">高位强势但风险积累、尚未确认见顶</b>」。对应的纪律性操作是「减点仓、降 beta，而非清仓」，
+      保留底仓参与 AI 算力 + 国产替代中期趋势；7 月底–8 月中报是关键验证窗口。</p>
+    </div>
+  </section>
+
+  <div class="disc">
+    免责声明：本页所有点位、PE、RS 均由公开数据（akshare / 中证指数 / 新浪美股）真实拉取并标注口径与时点，
+    仅为研究复盘与认知参考，<b>不构成任何投资建议</b>。市场有风险，决策与风险由本人自行承担。
+  </div>
+  <footer>数据更新至 <span id="upd"></span> · 半导体=中证全指半导体(H30184) · 周频收盘 · 归一化锚点 2018-03-23=100</footer>
+
+</div>
+
+<script>
+const C={semi:'#ff5a6e',hs300:'#3a8bff',sox:'#39d6c0',spx:'#ffab3c',rs:'#c77dff',pe:'#ffd24d'};
+const NAME={semi:'中证半导体',hs300:'沪深300',sox:'费城半导体SOX',spx:'标普500'};
+fetch('data.json').then(r=>r.json()).then(D=>{
+  const S=D.series, A=D.annotations, M=D.meta;
+  const dates=S.map(r=>r.d);
+  document.getElementById('upd').textContent=S[S.length-1].d;
+
+  // KPIs
+  const last=S[S.length-1];
+  const kp=[
+    {v:last.pe??'—',l:'滚动PE (TTM)',t:'历史100%分位 · 贵',c:'warn'},
+    {v:last.rs??'—',l:'相对强弱 RS (vs沪深300)',t:'相对历史新高',c:'warn'},
+    {v:'1.57',l:'这轮 β (24.9→今)',t:'corr 0.73 与SOX联动',c:'neu'},
+    {v:'+255%',l:'半导体超额 (vs沪深300)',t:'2018锚点至今',c:'cool'},
+  ];
+  document.getElementById('kpis').innerHTML=kp.map(k=>
+    `<div class="kpi"><div class="v ${k.c}">${k.v}</div><div class="l">${k.l}</div><div class="t ${k.c}">${k.t}</div></div>`).join('');
+
+  // annotation markpoints on semi line
+  const markPts=A.map(a=>{
+    const i=dates.indexOf(a.d)>=0?dates.indexOf(a.d):nearestIdx(dates,a.d);
+    const col=a.type==='top'?C.semi:(a.type==='bottom'?'#33d69f':'#3a8bff');
+    return {name:a.title, value:S[i]?S[i].semi_n:null, xAxis:dates[i], yAxis:S[i]?S[i].semi_n:null,
+      itemStyle:{color:col}, symbol:a.type==='event'?'pin':'circle', symbolSize:a.type==='event'?0:13,
+      _a:a, _idx:i};
+  });
+  function nearestIdx(arr,d){let best=0,bd=1e18;const t=+new Date(d);
+    arr.forEach((x,i)=>{const dd=Math.abs(+new Date(x)-t);if(dd<bd){bd=dd;best=i;}});return best;}
+
+  // vertical event markers (lines) for all annotations
+  const markLines=A.map(a=>{const i=nearestIdx(dates,a.d);
+    const col=a.type==='top'?C.semi:(a.type==='bottom'?'#33d69f':'#3a8bff');
+    return {xAxis:dates[i], lineStyle:{color:col,type:a.type==='event'?'dotted':'dashed',width:1,opacity:.5},
+      label:{show:false}};});
+
+  // ===== main chart =====
+  const keys=['semi','hs300','sox','spx'];
+  const mainSeries=keys.map(k=>({
+    name:NAME[k], type:'line', smooth:true, showSymbol:false,
+    lineWidth:k==='semi'?2.6:1.6, z:k==='semi'?9:3,
+    lineStyle:{color:C[k],width:k==='semi'?2.6:1.5,opacity:k==='semi'?1:.85},
+    itemStyle:{color:C[k]},
+    data:S.map(r=>r[k+'_n']),
+    areaStyle:k==='semi'?{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(255,90,110,.18)'},{offset:1,color:'rgba(255,90,110,0)'}])}:null,
+    markPoint:k==='semi'?{data:markPts.filter(m=>m._a.type!=='event'),label:{show:false},
+      tooltip:{formatter:p=>`<b>${p.data._a.title}</b><br/>${p.data._a.d}<br/>${p.data._a.desc}`}}:undefined,
+    markLine:k==='semi'?{symbol:'none',data:markLines,silent:true}:undefined,
+  }));
+  const mc=echarts.init(document.getElementById('c_main'),'dark');
+  mc.setOption(baseOpt(mainSeries,dates,'归一化(2018-03-23=100)',true));
+
+  // toggle buttons
+  const tg=document.getElementById('tg_main');
+  const vis={semi:true,hs300:true,sox:true,spx:true};
+  keys.forEach(k=>{const b=document.createElement('button');b.textContent=NAME[k];b.className='on';
+    b.style.borderColor=C[k];b.onclick=()=>{vis[k]=!vis[k];b.classList.toggle('on');
+      mc.dispatchAction({type:vis[k]?'legendSelect':'legendUnSelect',name:NAME[k]});};tg.appendChild(b);});
+
+  // ===== solo semiconductor chart (absolute price + numbered event pins) =====
+  const soloMarks=A.map((a,n)=>{const i=nearestIdx(dates,a.d);
+    const col=a.type==='top'?C.semi:(a.type==='bottom'?'#33d69f':'#3a8bff');
+    return {value:n+1, xAxis:dates[i], yAxis:S[i].semi,
+      symbol:'circle', symbolSize:a.type==='event'?20:24,
+      itemStyle:{color:col,borderColor:'#0a0e1a',borderWidth:2},
+      label:{show:true,formatter:'{c}',color:'#fff',fontWeight:700,fontSize:11},
+      _a:a, _n:n+1};});
+  const sc=echarts.init(document.getElementById('c_solo'),'dark');
+  const soloOpt=baseOpt([{name:'中证半导体(H30184)',type:'line',smooth:true,showSymbol:false,
+    lineStyle:{color:C.semi,width:2.6},itemStyle:{color:C.semi},data:S.map(r=>r.semi),
+    areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(255,90,110,.22)'},{offset:1,color:'rgba(255,90,110,0)'}])},
+    markPoint:{data:soloMarks,
+      tooltip:{formatter:p=>`<b>${p.data._n}. ${p.data._a.title}</b><br/>${p.data._a.d}<br/>${p.data._a.desc}`}},
+  }],dates,'指数点位',false);
+  sc.setOption(soloOpt);
+  sc.on('resize',()=>sc.resize());
+
+  // 事件编号图例（独立图下方文字说明，便于看图）
+  const soloLegend=A.map((a,n)=>{
+    const col=a.type==='top'?'var(--semi)':(a.type==='bottom'?'var(--green)':'var(--hs300)');
+    return `<span style="display:inline-block;margin:2px 14px 2px 0;font-size:12.5px;color:var(--muted)">
+      <b style="color:${col}">${n+1}</b> ${a.d.slice(0,7)} ${a.title}</span>`;}).join('');
+  const ln=document.createElement('div');ln.className='legend-note';ln.style.lineHeight='1.9';ln.style.marginTop='10px';
+  ln.innerHTML=soloLegend;
+  document.getElementById('c_solo').parentNode.appendChild(ln);
+
+  // ===== RS chart =====
+  const rsMarks=A.filter(a=>a.type!=='event').map(a=>{const i=nearestIdx(dates,a.d);
+    return {value:S[i].rs,xAxis:dates[i],yAxis:S[i].rs,itemStyle:{color:a.type==='top'?C.semi:'#33d69f'},
+      symbolSize:12,_a:a};});
+  const rc=echarts.init(document.getElementById('c_rs'),'dark');
+  rc.setOption(baseOpt([{name:'RS 相对强弱',type:'line',smooth:true,showSymbol:false,
+    lineStyle:{color:C.rs,width:2.4},itemStyle:{color:C.rs},data:S.map(r=>r.rs),
+    areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(199,125,255,.22)'},{offset:1,color:'rgba(199,125,255,0)'}])},
+    markPoint:{data:rsMarks,label:{show:false},tooltip:{formatter:p=>`<b>${p.data._a.title}</b><br/>${p.data._a.d}<br/>RS≈${p.data.value}`}},
+    markLine:{symbol:'none',silent:true,data:[{yAxis:100,lineStyle:{color:'#5e6b8a',type:'dashed'},label:{formatter:'起点100',color:'#8a98b8'}}]}
+  }],dates,'RS (起点=100)',false));
+
+  // ===== PE chart =====
+  const pc=echarts.init(document.getElementById('c_pe'),'dark');
+  const peData=S.map(r=>r.pe);
+  const peVals=peData.filter(x=>x!=null);
+  pc.setOption(baseOpt([{name:'滚动PE(TTM)',type:'line',smooth:true,showSymbol:false,
+    lineStyle:{color:C.pe,width:2.2},itemStyle:{color:C.pe},data:peData,
+    areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(255,210,77,.20)'},{offset:1,color:'rgba(255,210,77,0)'}])},
+    markLine:{symbol:'none',silent:true,data:[
+      {yAxis:100,lineStyle:{color:C.semi,type:'dashed',opacity:.6},label:{formatter:'危险区 PE100',color:C.semi}},
+      {yAxis:40,lineStyle:{color:'#33d69f',type:'dashed',opacity:.6},label:{formatter:'机会区 PE40',color:'#33d69f'}},
+    ]}
+  }],dates,'PE (倍)',false));
+
+  window.addEventListener('resize',()=>{mc.resize();sc.resize();rc.resize();pc.resize();});
+
+  // timeline
+  document.getElementById('timeline').innerHTML=A.map(a=>{
+    const cls=a.type==='top'?'dt-top':(a.type==='bottom'?'dt-bottom':'dt-event');
+    const lab=a.type==='top'?'大级别顶':(a.type==='bottom'?'大级别底':'标志事件');
+    return `<div class="ev"><div><div class="date">${a.d}</div><span class="dtag ${cls}">${lab}</span></div>
+      <div><h3>${a.title}</h3><p>${a.desc}</p></div></div>`;}).join('');
+});
+
+function baseOpt(series,dates,yname,multi){
+  return {
+    backgroundColor:'transparent',
+    grid:{left:54,right:18,top:multi?46:24,bottom:58},
+    tooltip:{trigger:'axis',backgroundColor:'rgba(13,19,34,.95)',borderColor:'#1e2942',
+      textStyle:{color:'#e8eefc',fontSize:12},
+      axisPointer:{type:'line',lineStyle:{color:'#33507e'}}},
+    legend:multi?{show:false}:undefined,
+    xAxis:{type:'category',data:dates,boundaryGap:false,
+      axisLine:{lineStyle:{color:'#1e2942'}},axisLabel:{color:'#5e6b8a',
+        formatter:v=>v.slice(0,7)},
+      splitLine:{show:false}},
+    yAxis:{type:'value',name:yname,nameTextStyle:{color:'#5e6b8a',fontSize:11},scale:true,
+      axisLine:{show:false},axisLabel:{color:'#5e6b8a'},
+      splitLine:{lineStyle:{color:'#141b2e'}}},
+    dataZoom:[{type:'inside',start:0,end:100},{type:'slider',height:18,bottom:20,
+      borderColor:'#1e2942',fillerColor:'rgba(58,139,255,.12)',
+      handleStyle:{color:'#33507e'},textStyle:{color:'#5e6b8a'},
+      dataBackground:{lineStyle:{color:'#2a3a5c'},areaStyle:{color:'#16203a'}}}],
+    series:series,
+  };
+}
+</script>
+</body>
+</html>
