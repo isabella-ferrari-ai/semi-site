@@ -16,6 +16,8 @@
 3. 美股指数按 A 股交易日向前填充；实际盘中使用时应理解为最近一次可得美股收盘。
 4. 仓位为研究参考，不构成投资建议。
 """
+from __future__ import annotations  # 兼容生产环境 Python 3.9（X | Y 注解延迟求值）
+
 import json
 import math
 import warnings
